@@ -49,3 +49,41 @@ Coming from a TypeScript and Prisma background, comparing the two side by side h
 | JSON Recursion | Does not happen, returns plain JSON | Common issue, fixed using @JsonManagedReference and @JsonBackReference |
 | Transactions | Handled via prisma.$transaction | Handled via @Transactional annotations |
 
+---
+
+## 3. How the Data Model Works
+
+The project models a standard one-to-many relationship: one student can enroll in multiple courses, and each course belongs to one student.
+
+```mermaid
+erDiagram
+    STUDENT ||--o{ COURSE : "1 to N (enrolls in)"
+    STUDENT {
+        int id PK "AUTO_INCREMENT"
+        string name "NOT BLANK"
+        string email "NOT BLANK, EMAIL"
+        string phone "OPTIONAL"
+        string website "OPTIONAL"
+    }
+    COURSE {
+        int id PK "AUTO_INCREMENT"
+        string course_name
+        int credits
+        int student_id FK
+    }
+```
+
+### Student Entity
+Mapped to the `students` table in MySQL. Each student has an auto-generated id, a validated name and email (@NotBlank and @Email), optional phone and website fields, and a list of enrolled courses.
+
+### Course Entity
+Mapped to the `course` table. Each course has an auto-generated id, a courseName, credits, and a foreign key linking back to the student.
+
+### Handling the Bidirectional Relationship
+Because both entities reference each other, Jackson would get stuck in an infinite loop serializing student -> courses -> student. 
+
+We solved this using Jackson reference annotations:
+- @JsonManagedReference on the courses list in Student (this side gets serialized into the response).
+- @JsonBackReference on the student reference in Course (omitted from JSON to stop the loop).
+- CascadeType.ALL and orphanRemoval=true ensure that deleting a student automatically cleans up all their associated courses.
+
