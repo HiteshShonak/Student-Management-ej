@@ -87,3 +87,52 @@ We solved this using Jackson reference annotations:
 - @JsonBackReference on the student reference in Course (omitted from JSON to stop the loop).
 - CascadeType.ALL and orphanRemoval=true ensure that deleting a student automatically cleans up all their associated courses.
 
+---
+
+## 4. API Endpoints Reference
+
+All endpoints are exposed through `HelloController`.
+
+### Interactive API Documentation (Swagger UI)
+With the application running, open your browser to:
+- **Swagger UI**: [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
+- **OpenAPI Schema**: [http://localhost:8081/v3/api-docs](http://localhost:8081/v3/api-docs)
+
+You can click **Try it out** on any endpoint to send live JSON payloads, inspect responses, and test validation errors directly from the browser without needing Postman or cURL.
+
+### Smoke Test Endpoints
+- **`GET /hello`**: Quick sanity check returning `"Hello, Spring Boot!"`.
+- **`GET /student`**: Returns a mock static student JSON object (`Rahul`, `rahul@example.com`) to test JSON serialization.
+
+### Student CRUD Operations
+- **`GET /students`**: Returns all students from the database.
+- **`GET /students/{id}`**: Finds a student by ID (`200 OK` or `404 Not Found`).
+- **`POST /students`**: Creates a new student with validation.
+  ```json
+  {
+    "name": "Jane Doe",
+    "email": "jane.doe@university.edu",
+    "phone": "9876543210",
+    "website": "https://janedoe.dev"
+  }
+  ```
+- **`PUT /students/{id}`**: Updates an existing student's name and email (`200 OK` or `404 Not Found`).
+- **`DELETE /students/{id}`**: Deletes a student by ID (`200 OK` or `404 Not Found`).
+
+### Search, Pagination, and Sorting
+- **`GET /students/search/name/{name}`**: Finds students with an exact name match.
+- **`GET /students/search/name/contains/{keyword}`**: Substring search across student names.
+- **`GET /students/search/email/{email}`**: Finds students registered under a specific email.
+- **`GET /students/page?page=0&size=5&sort=name,asc`**: Returns paginated student records with page metadata.
+- **`GET /students/sort/name`**: Returns all students sorted alphabetically by name.
+
+### Course Operations
+- **`GET /courses`**: Returns all registered courses.
+- **`POST /students/{studentId}/courses`**: Adds and links a new course to a student.
+  ```json
+  {
+    "courseName": "Enterprise Java",
+    "credits": 4
+  }
+  ```
+
