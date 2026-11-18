@@ -6,6 +6,19 @@ Developed step-by-step through our lab experiments, it started with a basic setu
 
 ---
 
+## Table of Contents
+
+1. [Core Purpose and Motivation](#1-core-purpose-and-motivation)
+2. [What I Learnt](#2-what-i-learnt)
+3. [How the Data Model Works](#3-how-the-data-model-works)
+4. [API Endpoints Reference](#4-api-endpoints-reference)
+5. [Input Validation and Error Responses](#5-input-validation-and-error-responses)
+6. [Automated Testing](#6-automated-testing)
+7. [Tech Stack and Tools](#7-tech-stack-and-tools)
+8. [Database Setup and Configuration](#8-database-setup-and-configuration)
+
+---
+
 ## 1. Core Purpose and Motivation
 
 The goal of this project was simple: learn how a modern Java backend works by building one from scratch.
