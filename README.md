@@ -136,3 +136,21 @@ You can click **Try it out** on any endpoint to send live JSON payloads, inspect
   }
   ```
 
+---
+
+## 5. Input Validation and Error Responses
+
+Entity fields on Student use @NotBlank and @Email annotations to stop empty names or broken emails from touching the database.
+
+Controller endpoints use @Valid on incoming request bodies. If validation fails, GlobalExceptionHandler catches the exception and returns a clean HTTP 400 Bad Request response showing exactly which fields failed validation.
+
+---
+
+## 6. Automated Testing
+
+Integration tests in StudentManagementApplicationTests use MockMvc to test API behavior without manual tool testing:
+- contextLoads verifies the Spring Boot context starts without errors.
+- helloEndpointReturnsMessage verifies GET /hello returns HTTP 200 with the greeting text.
+- invalidStudentDataReturnsBadRequest checks that POST /students with invalid data triggers a 400 Bad Request and the correct error messages.
+
+---
