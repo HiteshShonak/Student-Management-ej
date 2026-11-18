@@ -154,3 +154,23 @@ Integration tests in StudentManagementApplicationTests use MockMvc to test API b
 - invalidStudentDataReturnsBadRequest checks that POST /students with invalid data triggers a 400 Bad Request and the correct error messages.
 
 ---
+
+## 7. Tech Stack and Tools
+
+- Language: Java 17
+- Framework: Spring Boot 4.1.1 (Web MVC, DevTools)
+- ORM & Database: Spring Data JPA, Hibernate, MySQL 8.x
+- Validation: Jakarta Bean Validation
+- Testing: JUnit 5, MockMvc
+- API Documentation: OpenAPI 3 / Swagger UI (springdoc-openapi)
+- Build: Maven Wrapper (mvnw)
+
+---
+
+## 8. Database Setup and Configuration
+
+Configured in application.properties:
+- Database: MySQL running on localhost:3306 with database name studentdb.
+- Port: Server runs on port 8081 to avoid conflicts with default port 8080.
+- Schema: ddl-auto is set to update so Hibernate automatically creates and updates tables.
+- Debugging: show-sql is set to true to log Hibernate queries directly in the console.
