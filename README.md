@@ -34,15 +34,35 @@ When our Enterprise Java subject came up in 5th semester, it was the perfect opp
 
 The project was built step-by-step across our lab sessions, evolving from initial setup to a secured REST API backed by MySQL:
 
-- **Lab 1: Environment Setup**: Configured OpenJDK 21, `JAVA_HOME`, and IntelliJ IDEA.
-- **Lab 2: Spring Boot Project Setup**: Bootstrapped the application using Spring Initializr and exposed a `GET /hello` smoke-test controller.
-- **Lab 3: Data Model and In-Memory CRUD**: Built the `Student` model and created in-memory CRUD endpoints using an `ArrayList` and `ResponseEntity` with 404 handling.
-- **Lab 4: Persistence with MySQL and JPA**: Connected MySQL (`studentdb`), mapped `Student` as a JPA entity, and replaced in-memory storage with `StudentRepository` extending `JpaRepository`.
-- **Lab 5: Custom Queries, Pagination, and Sorting**: Added derived query methods (`findByNameContaining`, `findByEmail`), paginated endpoints using `Pageable`, and alphabetical sorting using `Sort`.
-- **Lab 6: Relational Mapping (1-to-N)**: Created the `Course` entity, mapped a One-to-Many relationship, and resolved Jackson infinite JSON recursion loops with `@JsonManagedReference` and `@JsonBackReference`.
-- **Lab 7: Validation and Error Handling**: Added Jakarta Bean Validation (`@NotBlank`, `@Email`, `@Valid`) and built a `@RestControllerAdvice` (`GlobalExceptionHandler`) returning structured 400 Bad Request error maps.
-- **Lab 8: Auto-Increment Primary Keys and Automated Tests**: Resolved MySQL foreign key constraints to make student IDs auto-generated via `IDENTITY`, and wrote automated JUnit 5 / MockMvc tests.
-- **Lab 9: API Security with Spring Security**: Added HTTP Basic Authentication with custom credentials, configured a `SecurityFilterChain` permitting `/hello` while authenticating student and course routes, and updated MockMvc tests to include Base64 credentials.
+```mermaid
+flowchart TD
+    subgraph S1["Phase 1: Foundation"]
+        direction LR
+        L1["Lab 1<br/>JDK 21 & IDE Setup"] --> L2["Lab 2<br/>Spring Boot & /hello"] --> L3["Lab 3<br/>In-Memory CRUD"]
+    end
+
+    subgraph S2["Phase 2: Database & Relations"]
+        direction LR
+        L4["Lab 4<br/>MySQL & JPA Repo"] --> L5["Lab 5<br/>Search, Page & Sort"] --> L6["Lab 6<br/>1:N Course & JSON Fix"]
+    end
+
+    subgraph S3["Phase 3: Robustness & Security"]
+        direction LR
+        L7["Lab 7<br/>Validation & Advice"] --> L8["Lab 8<br/>Auto-Increment & Tests"] --> L9["Lab 9<br/>Spring Security Auth"]
+    end
+
+    S1 --> S2 --> S3
+```
+
+- **[Lab 1: Environment Setup](LABS.md#lab-1-java-and-intellij-setup)**: Configured OpenJDK 21, `JAVA_HOME`, and IntelliJ IDEA.
+- **[Lab 2: Spring Boot Project Setup](LABS.md#lab-2-spring-boot-project-setup)**: Bootstrapped the application using Spring Initializr and exposed a `GET /hello` smoke-test controller.
+- **[Lab 3: Data Model and In-Memory CRUD](LABS.md#lab-3-student-model-and-in-memory-crud)**: Built the `Student` model and created in-memory CRUD endpoints using an `ArrayList` and `ResponseEntity` with 404 handling.
+- **[Lab 4: Persistence with MySQL and JPA](LABS.md#lab-4-connecting-mysql-and-spring-data-jpa)**: Connected MySQL (`studentdb`), mapped `Student` as a JPA entity, and replaced in-memory storage with `StudentRepository` extending `JpaRepository`.
+- **[Lab 5: Custom Queries, Pagination, and Sorting](LABS.md#lab-5-search-queries-pagination-and-sorting)**: Added derived query methods (`findByNameContaining`, `findByEmail`), paginated endpoints using `Pageable`, and alphabetical sorting using `Sort`.
+- **[Lab 6: Relational Mapping (1-to-N)](LABS.md#lab-6-course-relationship-and-fixing-json-loops)**: Created the `Course` entity, mapped a One-to-Many relationship, and resolved Jackson infinite JSON recursion loops with `@JsonManagedReference` and `@JsonBackReference`.
+- **[Lab 7: Validation and Error Handling](LABS.md#lab-7-input-validation-and-error-handling)**: Added Jakarta Bean Validation (`@NotBlank`, `@Email`, `@Valid`) and built a `@RestControllerAdvice` (`GlobalExceptionHandler`) returning structured 400 Bad Request error maps.
+- **[Lab 8: Auto-Increment Primary Keys and Automated Tests](LABS.md#lab-8-auto-increment-fix-and-automated-tests)**: Resolved MySQL foreign key constraints to make student IDs auto-generated via `IDENTITY`, and wrote automated JUnit 5 / MockMvc tests.
+- **[Lab 9: API Security with Spring Security](LABS.md#lab-9-basic-authentication-with-spring-security)**: Added HTTP Basic Authentication with custom credentials, configured a `SecurityFilterChain` permitting `/hello` while authenticating student and course routes, and updated MockMvc tests to include Base64 credentials.
 
 ---
 
