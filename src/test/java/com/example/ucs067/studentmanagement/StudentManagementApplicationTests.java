@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import java.util.Base64;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -33,16 +34,22 @@ class StudentManagementApplicationTests {
                 .andExpect(content().string("Hello, Spring Boot!"));
     }
 
+
     @Test
     void invalidStudentDataReturnsBadRequest() throws Exception {
 
+        String credentials = Base64.getEncoder()
+                .encodeToString("admin:admin123".getBytes());
+
         mockMvc.perform(post("/students")
+                        .header("Authorization", "Basic " + credentials)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"id\":10,\"name\":\"\",\"email\":\"not-an-email\"}"))
+                        .content("{\"name\":\"\",\"email\":\"not-an-email\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.name")
                         .value("Student name is required"))
                 .andExpect(jsonPath("$.email")
                         .value("Please provide a valid email address"));
     }
+
 }
