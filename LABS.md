@@ -8,12 +8,13 @@ Semester lab log tracking how our `student-management` project was built step-by
 
 1. [Lab 1: Java and IntelliJ Setup](#lab-1-java-and-intellij-setup)
 2. [Lab 2: Spring Boot Project Setup](#lab-2-spring-boot-project-setup)
-3. [Lab 3: Controller and In-Memory CRUD](#lab-3-controller-and-in-memory-crud)
+3. [Lab 3: Student Model and In-Memory CRUD](#lab-3-student-model-and-in-memory-crud)
 4. [Lab 4: Connecting MySQL and Spring Data JPA](#lab-4-connecting-mysql-and-spring-data-jpa)
 5. [Lab 5: Search Queries, Pagination, and Sorting](#lab-5-search-queries-pagination-and-sorting)
 6. [Lab 6: Course Relationship and Fixing JSON Loops](#lab-6-course-relationship-and-fixing-json-loops)
 7. [Lab 7: Input Validation and Error Handling](#lab-7-input-validation-and-error-handling)
 8. [Lab 8: Auto Increment Fix and Automated Tests](#lab-8-auto-increment-fix-and-automated-tests)
+9. [Lab 9: Basic Authentication with Spring Security](#lab-9-basic-authentication-with-spring-security)
 
 ---
 
@@ -33,30 +34,30 @@ Setting `JAVA_HOME` right from day one avoided compiler and runtime version mism
 
 ## Lab 2: Spring Boot Project Setup
 
-**Aim**: Initialize the Spring Boot project and verify the local server runs.
+**Aim**: Initialize the Spring Boot project, verify the server runs, and expose a smoke-test endpoint.
 
 **What was done**:
 - Created `student-management` in IntelliJ using Spring Initializr (Maven, Java 21, group `com.example.ucs067`).
 - Added starter dependencies: Spring Web and Spring Boot DevTools.
 - Set `server.port=8081` in `application.properties`.
+- Created `HelloController.java` with `GET /hello` returning `"Hello, Spring Boot!"`.
 
 **What I Learnt**:
-Port 8080 was already occupied by other background tools on my machine, so changing `server.port` to 8081 resolved the conflict immediately. DevTools auto-restarts the app whenever code changes, making development much faster.
+Configuring `server.port` in `application.properties` lets you customize the HTTP listening port easily, and initializing a project through Spring Initializr sets up the folder structure and build configuration automatically.
 
 ---
 
-## Lab 3: Controller and In-Memory CRUD
+## Lab 3: Student Model and In-Memory CRUD
 
-**Aim**: Build our first REST controller, test endpoints, and handle student data in memory.
+**Aim**: Update the `Student` POJO for JSON binding and implement full in-memory CRUD endpoints.
 
 **What was done**:
-- Created `HelloController.java` with a `/hello` endpoint returning `"Hello, Spring Boot!"`.
-- Created a `Student` POJO class (`id`, `name`, `email`) with constructors, getters, and setters.
-- Added `/student` returning a mock object to verify Jackson converts Java objects to JSON.
-- Handled temporary student CRUD in the controller using an `ArrayList<Student>`.
+- Updated `Student.java` (`id`, `name`, `email`) with a default constructor, parameterized constructor, getters, and setters so Spring Boot can convert JSON payloads into objects.
+- Seeded an in-memory `ArrayList<Student>` in `HelloController.java` with initial records (Rahul, Priya, Amit).
+- Implemented full CRUD routes (`GET /students`, `POST /students`, `GET /students/{id}`, `PUT /students/{id}`, `DELETE /students/{id}`) using `@RequestBody`, `@PathVariable`, and `ResponseEntity` (`200 OK` / `404 Not Found`), and verified them with cURL.
 
 **What I Learnt**:
-The `ArrayList` worked fine for quick testing, but all the data vanished whenever the server restarted. It made it clear why real database persistence is necessary.
+Spring needs a no-arg constructor and setters on the POJO to bind incoming JSON in POST and PUT requests. The `ArrayList` worked well for testing all CRUD routes, but all changes disappeared on restart, making it clear why real database persistence is necessary.
 
 ---
 
@@ -143,3 +144,18 @@ Validation annotations on entities do nothing without `@Valid` on the controller
 
 **What I Learnt**:
 MySQL will not let you alter a primary key column if another table points to it with a foreign key: you have to drop the constraint first, alter the column, and re-add the constraint. Also, writing MockMvc tests is much faster and more reliable than manually typing cURL commands after every code change.
+
+---
+
+## Lab 9: Basic Authentication with Spring Security
+
+**Aim**: Secure the REST API with Spring Security and configure HTTP Basic Authentication.
+
+**What was done**:
+- Added `spring-boot-starter-security` to `pom.xml` and verified default login using the generated console password.
+- Configured fixed local credentials (`admin` / `admin123`) in `application.properties`.
+- Created `SecurityConfig.java` in `config` package with a `SecurityFilterChain`: disabled CSRF for stateless cURL testing, kept `GET /hello` public (`permitAll()`), required authentication on all other endpoints, and enabled `httpBasic()`.
+- Updated `StudentManagementApplicationTests.java` to include a Base64 `Authorization: Basic` header in `POST /students` validation tests, and verified `200`/`401` responses with `curl -u`.
+
+**What I Learnt**:
+Adding Spring Security automatically protects every endpoint without touching controllers or repositories. Defining a `SecurityFilterChain` lets you leave specific routes like `/hello` public while locking down `/students` and `/courses`, and reminds you to attach Basic Auth headers in automated MockMvc tests.

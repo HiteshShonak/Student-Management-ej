@@ -9,13 +9,14 @@ Developed step-by-step through our lab experiments, it started with a basic setu
 ## Table of Contents
 
 1. [Core Purpose and Motivation](#1-core-purpose-and-motivation)
-2. [What I Learnt](#2-what-i-learnt)
-3. [How the Data Model Works](#3-how-the-data-model-works)
-4. [API Endpoints Reference](#4-api-endpoints-reference)
-5. [Input Validation and Error Responses](#5-input-validation-and-error-responses)
-6. [Automated Testing](#6-automated-testing)
-7. [Tech Stack and Tools](#7-tech-stack-and-tools)
-8. [Database Setup and Configuration](#8-database-setup-and-configuration)
+2. [Implementation Steps](#2-implementation-steps)
+3. [What I Learnt](#3-what-i-learnt)
+4. [How the Data Model Works](#4-how-the-data-model-works)
+5. [API Endpoints Reference](#5-api-endpoints-reference)
+6. [Input Validation and Error Responses](#6-input-validation-and-error-responses)
+7. [Automated Testing](#7-automated-testing)
+8. [Tech Stack and Tools](#8-tech-stack-and-tools)
+9. [Running the Application and Configuration](#9-running-the-application-and-configuration)
 
 ---
 
@@ -29,7 +30,23 @@ When our Enterprise Java subject came up in 5th semester, it was the perfect opp
 
 ---
 
-## 2. What I Learnt
+## 2. Implementation Steps
+
+The project was built step-by-step across our lab sessions, evolving from initial setup to a secured REST API backed by MySQL:
+
+- **Lab 1: Environment Setup**: Configured OpenJDK 21, `JAVA_HOME`, and IntelliJ IDEA.
+- **Lab 2: Spring Boot Project Setup**: Bootstrapped the application using Spring Initializr and exposed a `GET /hello` smoke-test controller.
+- **Lab 3: Data Model and In-Memory CRUD**: Built the `Student` model and created in-memory CRUD endpoints using an `ArrayList` and `ResponseEntity` with 404 handling.
+- **Lab 4: Persistence with MySQL and JPA**: Connected MySQL (`studentdb`), mapped `Student` as a JPA entity, and replaced in-memory storage with `StudentRepository` extending `JpaRepository`.
+- **Lab 5: Custom Queries, Pagination, and Sorting**: Added derived query methods (`findByNameContaining`, `findByEmail`), paginated endpoints using `Pageable`, and alphabetical sorting using `Sort`.
+- **Lab 6: Relational Mapping (1-to-N)**: Created the `Course` entity, mapped a One-to-Many relationship, and resolved Jackson infinite JSON recursion loops with `@JsonManagedReference` and `@JsonBackReference`.
+- **Lab 7: Validation and Error Handling**: Added Jakarta Bean Validation (`@NotBlank`, `@Email`, `@Valid`) and built a `@RestControllerAdvice` (`GlobalExceptionHandler`) returning structured 400 Bad Request error maps.
+- **Lab 8: Auto-Increment Primary Keys and Automated Tests**: Resolved MySQL foreign key constraints to make student IDs auto-generated via `IDENTITY`, and wrote automated JUnit 5 / MockMvc tests.
+- **Lab 9: API Security with Spring Security**: Added HTTP Basic Authentication with custom credentials, configured a `SecurityFilterChain` permitting `/hello` while authenticating student and course routes, and updated MockMvc tests to include Base64 credentials.
+
+---
+
+## 3. What I Learnt
 
 Having used Prisma for schema modeling and queries in earlier projects, working through this project helped me understand how Spring Data JPA and Hibernate tackle persistence and architecture. Here are the main things I learnt:
 
@@ -51,6 +68,9 @@ Returning every single student in one response works fine for 5 students, but wo
 ### Building Confidence with Automated MockMvc Tests
 Instead of opening a browser or typing curl commands every time we changed the code, writing automated tests with MockMvc and JUnit let us verify endpoints instantly. Checking the HTTP status codes and JSON response bodies in code gave me confidence that new changes didn't break our working endpoints.
 
+### Securing APIs with Spring Security
+Adding spring-boot-starter-security immediately locked down every route with a generated password, showing how authentication sits in front of the controller layer. By writing a SecurityFilterChain in SecurityConfig, I learned how to leave public endpoints like GET /hello open while protecting student and course routes with HTTP Basic Authentication. This also required updating our MockMvc tests to send an Authorization Basic header so automated tests verify authenticated access too.
+
 ### Prisma vs Spring Data JPA
 Coming from a TypeScript and Prisma background, comparing the two side by side highlights a few differences:
 
@@ -64,7 +84,7 @@ Coming from a TypeScript and Prisma background, comparing the two side by side h
 
 ---
 
-## 3. How the Data Model Works
+## 4. How the Data Model Works
 
 The project models a standard one-to-many relationship: one student can enroll in multiple courses, and each course belongs to one student.
 
@@ -102,9 +122,9 @@ We solved this using Jackson reference annotations:
 
 ---
 
-## 4. API Endpoints Reference
+## 5. API Endpoints Reference
 
-All endpoints are exposed through `HelloController`.
+All endpoints are exposed through `HelloController`. Except for `GET /hello`, all endpoints (including Swagger UI) are protected with HTTP Basic Authentication (`admin` / `admin123`). For example, when testing with cURL, pass `-u admin:admin123`.
 
 ### Interactive API Documentation (Swagger UI)
 With the application running, open your browser to:
@@ -151,7 +171,7 @@ You can click **Try it out** on any endpoint to send live JSON payloads, inspect
 
 ---
 
-## 5. Input Validation and Error Responses
+## 6. Input Validation and Error Responses
 
 Entity fields on Student use @NotBlank and @Email annotations to stop empty names or broken emails from touching the database.
 
@@ -159,31 +179,75 @@ Controller endpoints use @Valid on incoming request bodies. If validation fails,
 
 ---
 
-## 6. Automated Testing
+## 7. Automated Testing
 
 Integration tests in StudentManagementApplicationTests use MockMvc to test API behavior without manual tool testing:
 - contextLoads verifies the Spring Boot context starts without errors.
-- helloEndpointReturnsMessage verifies GET /hello returns HTTP 200 with the greeting text.
-- invalidStudentDataReturnsBadRequest checks that POST /students with invalid data triggers a 400 Bad Request and the correct error messages.
+- helloEndpointReturnsMessage verifies GET /hello returns HTTP 200 without authentication.
+- invalidStudentDataReturnsBadRequest sends Basic Auth credentials (admin:admin123) and checks that POST /students with invalid data triggers a 400 Bad Request and the correct error messages.
 
 ---
 
-## 7. Tech Stack and Tools
+## 8. Tech Stack and Tools
 
 - Language: Java 17
 - Framework: Spring Boot 4.1.1 (Web MVC, DevTools)
 - ORM & Database: Spring Data JPA, Hibernate, MySQL 8.x
 - Validation: Jakarta Bean Validation
+- Security: Spring Security (HTTP Basic Authentication)
 - Testing: JUnit 5, MockMvc
 - API Documentation: OpenAPI 3 / Swagger UI (springdoc-openapi)
 - Build: Maven Wrapper (mvnw)
 
 ---
 
-## 8. Database Setup and Configuration
+## 9. Running the Application and Configuration
 
-Configured in application.properties:
-- Database: MySQL running on localhost:3306 with database name studentdb.
-- Port: Server runs on port 8081 to avoid conflicts with default port 8080.
-- Schema: ddl-auto is set to update so Hibernate automatically creates and updates tables.
-- Debugging: show-sql is set to true to log Hibernate queries directly in the console.
+### Prerequisites
+- Java 17 or higher (Oracle OpenJDK 21 used during lab setup)
+- MySQL 8.x running on localhost:3306
+
+### Database Setup
+1. Open MySQL in your terminal and create the database:
+   ```sql
+   CREATE DATABASE studentdb;
+   ```
+2. Update `src/main/resources/application.properties` if your MySQL username or password differs from the default (`root` / `1234`).
+
+### How to Run the Application
+
+#### Option 1: IntelliJ IDEA (Preferred)
+1. Open the project in IntelliJ IDEA.
+2. Open `StudentManagementApplication.java`.
+3. Click the green **Run ▶** button next to `main` or in the top toolbar (or press `Shift + F10`).
+4. The Run console will display the Spring Boot banner and confirm the application started on port `8081`.
+5. To restart or stop the server, use the red **Stop ■** and green **Run ▶** buttons.
+
+#### Option 2: Terminal / Command Line (Maven Wrapper)
+If you prefer running from the command line:
+```bash
+# Windows (Command Prompt or PowerShell)
+.\mvnw.cmd spring-boot:run
+
+# macOS / Linux
+./mvnw spring-boot:run
+```
+
+### Running the Automated Test Suite
+
+- **In IntelliJ IDEA (Preferred)**: Open `StudentManagementApplicationTests.java` and click the green **Run ▶** arrow next to the class name.
+- **In Terminal**:
+  ```bash
+  # Windows
+  .\mvnw.cmd test
+
+  # macOS / Linux
+  ./mvnw test
+  ```
+
+### Default Configuration and Auth Credentials
+Configured in `application.properties`:
+- Server Port: `8081`
+- Database URL: `jdbc:mysql://localhost:3306/studentdb`
+- Hibernate: `ddl-auto=update` updates tables automatically, and `show-sql=true` logs SQL queries in the console
+- Basic Auth: username `admin`, password `admin123` (required for `/students`, `/courses`, and Swagger UI; `GET /hello` remains public)
